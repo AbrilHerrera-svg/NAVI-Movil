@@ -72,6 +72,42 @@ class _PantallaInicioSesionState extends State<PantallaInicioSesion> {
   void _irARegistro() =>
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const PantallaRegistro()));
 
+  Future<void> _recuperarContrasena() async {
+    final controller = TextEditingController(text: _correoController.text.trim());
+
+    final correo = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Recuperar contraseña'),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(labelText: 'Correo electrónico', hintText: 'tu@correo.com'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Enviar'),
+          ),
+        ],
+      ),
+    );
+
+    if (correo == null || correo.isEmpty || !mounted) return;
+
+    try {
+      await _servicioAuth.enviarCorreoDeRecuperacion(correo);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Te enviamos un correo a $correo para restablecer tu contraseña')));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('No se pudo enviar el correo de recuperación')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -112,7 +148,7 @@ class _PantallaInicioSesionState extends State<PantallaInicioSesion> {
                   controller: _passwordController,
                   ocultarTexto: _ocultar,
                   etiquetaFinal: TextButton(
-                    onPressed: () {},
+                    onPressed: _recuperarContrasena,
                     style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
                     child: const Text('¿Olvidaste tu contraseña?',
                         style: TextStyle(color: naviMorado, fontSize: 12, decoration: TextDecoration.underline)),
