@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:navi/models/categoria.dart';
 import 'package:navi/models/producto.dart';
 import 'package:navi/screens/carrito/carrito_screen.dart';
@@ -22,6 +23,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   static const Color naviMorado = Color(0xFF5960A1);
+  static const Color naviCafe = Color(0xFFAC8572);
+  static const Color naviOscuro = Color(0xFF2B2F5E);
+  static const Color cafeSuave = Color(0xFFF3E8E1);
   static const Color fondoSuave = Color(0xFFEEF0FB);
 
   final ServicioMenu _servicioMenu = ServicioMenu();
@@ -100,6 +104,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return nombre.trim().split(' ').first;
   }
 
+  String _capitalizar(String texto) {
+    if (texto.isEmpty) return texto;
+    return texto[0].toUpperCase() + texto.substring(1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final productosFiltrados = _categoriaSeleccionada == 'Todos'
@@ -135,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   if (carrito.totalItems == 0) return const SizedBox.shrink();
 
                   return Container(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     decoration: BoxDecoration(
                       color: fondoSuave,
                       boxShadow: const [BoxShadow(color: Color(0x1A5960A1), blurRadius: 12, offset: Offset(0, -2))],
@@ -145,10 +154,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Row(
                         children: [
                           Container(
-                            width: 36,
-                            height: 36,
-                            decoration: const BoxDecoration(color: naviMorado, shape: BoxShape.circle),
-                            child: const Icon(Icons.shopping_bag, color: Colors.white, size: 18),
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(color: naviMorado, borderRadius: BorderRadius.circular(10)),
+                            child: const Icon(Icons.shopping_bag, color: Colors.white, size: 17),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -156,21 +165,29 @@ class _HomeScreenState extends State<HomeScreen> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${carrito.totalItems} productos en orden', style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                                Text('${carrito.totalItems} productos en orden',
+                                    style: GoogleFonts.hankenGrotesk(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w500)),
                                 Text('\$${carrito.totalPrecio.toStringAsFixed(2)}',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, color: naviMorado, fontSize: 16)),
+                                    style: GoogleFonts.bricolageGrotesque(
+                                        fontWeight: FontWeight.w800, color: naviOscuro, fontSize: 21, height: 1.1)),
                               ],
                             ),
                           ),
+                          const SizedBox(width: 12),
                           FilledButton(
                             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CarritoScreen())),
                             style: FilledButton.styleFrom(
                               backgroundColor: naviMorado,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: [Text('Ver carrito'), SizedBox(width: 6), Icon(Icons.arrow_forward, size: 16)],
+                              children: [
+                                Text('Ver carrito', style: GoogleFonts.bricolageGrotesque(fontWeight: FontWeight.w700, fontSize: 14)),
+                                const SizedBox(width: 5),
+                                const Icon(Icons.arrow_forward, size: 15),
+                              ],
                             ),
                           ),
                         ],
@@ -215,14 +232,38 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('$_saludo, $_nombreUsuario 👋', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(
+                          _saludo.toUpperCase(),
+                          style: GoogleFonts.hankenGrotesk(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2.4,
+                            color: naviCafe,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _capitalizar(_nombreUsuario),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.bricolageGrotesque(
+                            fontSize: 44,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1.5,
+                            height: 1.05,
+                            color: naviOscuro,
+                          ),
+                        ),
                         if (_nombreSucursal.isNotEmpty) ...[
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 6),
                           Row(
                             children: [
                               const Icon(Icons.location_on_outlined, size: 14, color: naviMorado),
                               const SizedBox(width: 4),
-                              Text(_nombreSucursal, style: const TextStyle(fontSize: 13, color: naviMorado)),
+                              Text(
+                                _nombreSucursal,
+                                style: GoogleFonts.hankenGrotesk(fontSize: 14, fontWeight: FontWeight.w600, color: naviMorado),
+                              ),
                             ],
                           ),
                         ],
@@ -237,12 +278,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         clipBehavior: Clip.none,
                         children: [
                           Container(
-                            width: 44,
-                            height: 44,
+                            width: 42,
+                            height: 42,
                             decoration: BoxDecoration(color: fondoSuave, borderRadius: BorderRadius.circular(12)),
                             child: IconButton(
                               padding: EdgeInsets.zero,
-                              icon: const Icon(Icons.shopping_bag_outlined, color: naviMorado),
+                              icon: const Icon(Icons.shopping_bag_outlined, color: naviMorado, size: 20),
                               onPressed: () =>
                                   Navigator.push(context, MaterialPageRoute(builder: (_) => const CarritoScreen())),
                             ),
@@ -271,73 +312,142 @@ class _HomeScreenState extends State<HomeScreen> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: TextField(
-                controller: _busquedaController,
-                decoration: InputDecoration(
-                  hintText: 'Buscar cafés, matcha, panadería...',
-                  prefixIcon: const Icon(Icons.search, color: Colors.black45),
-                  suffixIcon: const Icon(Icons.tune, color: Colors.black45),
-                  filled: true,
-                  fillColor: fondoSuave,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECEEF5),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x142B2F5E),
+                      blurRadius: 10,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: TextField(
+                  controller: _busquedaController,
+                  style: GoogleFonts.hankenGrotesk(fontSize: 14.5, fontWeight: FontWeight.w500, color: naviOscuro),
+                  decoration: InputDecoration(
+                    hintText: 'Buscar cafés, matcha, panadería...',
+                    hintStyle: GoogleFonts.hankenGrotesk(fontSize: 14, color: const Color(0xFF6E738B)),
+                    prefixIcon: const Icon(Icons.search, color: naviMorado, size: 21),
+                    suffixIcon: const Icon(Icons.tune, color: naviMorado, size: 20),
+                    filled: true,
+                    fillColor: const Color(0xFFECEEF5),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
+                  ),
                 ),
               ),
             ),
           ),
           SliverToBoxAdapter(
             child: SizedBox(
-              height: 52,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                itemCount: _categorias.length,
-                itemBuilder: (context, index) {
-                  final cat = _categorias[index];
-                  return CategoriaItem(
-                    categoria: cat,
-                    isSelected: cat.nombre == _categoriaSeleccionada,
-                    onTap: () => setState(() => _categoriaSeleccionada = cat.nombre),
-                  );
-                },
+              height: 54,
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  chipTheme: ChipTheme.of(context).copyWith(
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  outlinedButtonTheme: OutlinedButtonThemeData(
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide.none,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ),
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  itemCount: _categorias.length,
+                  separatorBuilder: (context, index) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) {
+                    final cat = _categorias[index];
+                    return CategoriaItem(
+                      categoria: cat,
+                      isSelected: cat.nombre == _categoriaSeleccionada,
+                      onTap: () => setState(() => _categoriaSeleccionada = cat.nombre),
+                    );
+                  },
+                ),
               ),
             ),
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(color: fondoSuave, borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                decoration: BoxDecoration(color: cafeSuave, borderRadius: BorderRadius.circular(12)),
                 child: Row(
                   children: [
-                    const Icon(Icons.bolt, size: 16, color: naviMorado),
+                    const Icon(Icons.bolt, size: 17, color: naviCafe),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text.rich(
                         TextSpan(
-                          style: TextStyle(fontSize: 12, color: Colors.black87),
+                          style: GoogleFonts.hankenGrotesk(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.black87),
                           children: [
-                            TextSpan(text: 'Tiempo estimado de retiro: '),
-                            TextSpan(text: '6-9 min', style: TextStyle(fontWeight: FontWeight.bold, color: naviMorado)),
+                            const TextSpan(text: 'Tiempo estimado de retiro: '),
+                            TextSpan(
+                              text: '6-9 min',
+                              style: GoogleFonts.hankenGrotesk(fontWeight: FontWeight.w800, color: naviMorado),
+                            ),
                           ],
                         ),
                       ),
                     ),
-                    if (_nombreSucursal.isNotEmpty)
-                      Text(_nombreSucursal, style: const TextStyle(fontSize: 12, color: Colors.black54)),
                   ],
                 ),
               ),
             ),
           ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _categoriaSeleccionada == 'Todos' ? 'Nuestro menú' : _categoriaSeleccionada,
+                    style: GoogleFonts.bricolageGrotesque(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.8,
+                      color: naviOscuro,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Elige tu favorito y pídelo sin filas',
+                    style: GoogleFonts.hankenGrotesk(fontSize: 14, color: Colors.black45, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            ),
+          ),
           if (productosFiltrados.isEmpty)
-            const SliverFillRemaining(
+            SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
                 child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Todavía no hay productos en esta categoría', style: TextStyle(color: Colors.black45)),
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    'Todavía no hay productos en esta categoría',
+                    style: GoogleFonts.hankenGrotesk(color: Colors.black45),
+                  ),
                 ),
               ),
             )
@@ -346,13 +456,14 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
               sliver: SliverList.separated(
                 itemCount: productosFiltrados.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 12),
+                separatorBuilder: (context, index) => const SizedBox(height: 16),
                 itemBuilder: (context, index) {
                   final prod = productosFiltrados[index];
                   return GestureDetector(
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetalleProductoScreen(producto: prod))),
                     child: TarjetaProductoMenu(
                       producto: prod,
+                      variante: index,
                       onAgregar: () {
                         CarritoService().agregar(prod);
                         ScaffoldMessenger.of(context).showSnackBar(
