@@ -465,6 +465,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       producto: prod,
                       variante: index,
                       onAgregar: () {
+                        if (prod.tieneVariosTamanios) {
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => DetalleProductoScreen(producto: prod)));
+                          return;
+                        }
                         CarritoService().agregar(prod);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text('${prod.nombre} agregado al carrito')),

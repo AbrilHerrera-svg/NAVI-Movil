@@ -23,14 +23,31 @@ class ServicioMenu {
   Producto _aProducto(Map<String, dynamic> item) {
     final categoria = (item['category'] as String?)?.trim() ?? 'General';
     final prepTime = item['prepTime'] as String?;
+    final tamanios = _tamanios(item);
+    final precioBase = tamanios.values.isNotEmpty ? tamanios.values.first : 0.0;
 
     return Producto(
       item['name'] as String? ?? 'Producto',
-      ((item['priceSingle'] as num?) ?? 0).toDouble(),
+      precioBase,
       _iconoParaCategoria(categoria),
       categoria,
       descripcion: prepTime == null || prepTime.isEmpty ? '' : 'Listo en $prepTime',
+      tamanios: tamanios,
     );
+  }
+
+  /// priceSingle/priceMed/priceGde del backend: "Chico" cuando es el único
+  /// precio, o Chico/Mediano/Grande cuando hay más de uno con valor > 0.
+  Map<String, double> _tamanios(Map<String, dynamic> item) {
+    final single = ((item['priceSingle'] as num?) ?? 0).toDouble();
+    final med = ((item['priceMed'] as num?) ?? 0).toDouble();
+    final gde = ((item['priceGde'] as num?) ?? 0).toDouble();
+
+    final tamanios = <String, double>{};
+    if (single > 0) tamanios['Chico'] = single;
+    if (med > 0) tamanios['Mediano'] = med;
+    if (gde > 0) tamanios['Grande'] = gde;
+    return tamanios;
   }
 
   IconData _iconoParaCategoria(String categoria) {

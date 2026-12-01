@@ -17,18 +17,28 @@ class CarritoService extends ChangeNotifier {
 
   double get totalPrecio => _items.fold(0.0, (suma, item) => suma + item.subtotal);
 
-  void agregar(Producto producto, {int cantidad = 1}) {
-    final index = _items.indexWhere((item) => item.producto.nombre == producto.nombre);
+  void agregar(Producto producto, {int cantidad = 1, String? tamanio}) {
+    final index = _items.indexWhere(
+      (item) => item.producto.nombre == producto.nombre && item.tamanio == tamanio,
+    );
     if (index >= 0) {
       _items[index].cantidad += cantidad;
     } else {
-      _items.add(ItemCarrito(producto: producto, cantidad: cantidad));
+      final precioUnitario = tamanio != null ? producto.tamanios[tamanio] : null;
+      _items.add(ItemCarrito(
+        producto: producto,
+        tamanio: tamanio,
+        precioUnitario: precioUnitario,
+        cantidad: cantidad,
+      ));
     }
     notifyListeners();
   }
 
-  void quitar(Producto producto) {
-    final index = _items.indexWhere((item) => item.producto.nombre == producto.nombre);
+  void quitar(Producto producto, {String? tamanio}) {
+    final index = _items.indexWhere(
+      (item) => item.producto.nombre == producto.nombre && item.tamanio == tamanio,
+    );
     if (index < 0) return;
 
     if (_items[index].cantidad > 1) {

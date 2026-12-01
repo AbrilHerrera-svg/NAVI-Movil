@@ -121,7 +121,9 @@ class TarjetaProductoMenu extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                '\$${producto.precio.toStringAsFixed(2)}',
+                producto.tieneVariosTamanios
+                    ? 'Desde \$${producto.precio.toStringAsFixed(2)}'
+                    : '\$${producto.precio.toStringAsFixed(2)}',
                 style: GoogleFonts.bricolageGrotesque(
                   fontSize: 19,
                   fontWeight: FontWeight.w800,

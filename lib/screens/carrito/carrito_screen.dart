@@ -306,7 +306,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.producto.nombre,
+                  item.tamanio == null ? item.producto.nombre : '${item.producto.nombre} (${item.tamanio})',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.bricolageGrotesque(
@@ -319,7 +319,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '\$${item.producto.precio.toStringAsFixed(2)} c/u',
+                  '\$${item.precioUnitario.toStringAsFixed(2)} c/u',
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
@@ -350,7 +350,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
                 _BotonCantidad(
                   icono: Icons.remove,
                   color: textoPrincipal,
-                  onTap: () => carrito.quitar(item.producto),
+                  onTap: () => carrito.quitar(item.producto, tamanio: item.tamanio),
                 ),
                 SizedBox(
                   width: 22,
@@ -367,7 +367,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
                 _BotonCantidad(
                   icono: Icons.add,
                   color: textoPrincipal,
-                  onTap: () => carrito.agregar(item.producto),
+                  onTap: () => carrito.agregar(item.producto, tamanio: item.tamanio),
                 ),
               ],
             ),

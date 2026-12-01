@@ -19,15 +19,32 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
   static const Color fondoSuave = Color(0xFFEEF0FB);
 
   int _cantidad = 1;
+  String? _tamanioSeleccionado;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.producto.tamanios.isNotEmpty) {
+      _tamanioSeleccionado = widget.producto.tamanios.keys.first;
+    }
+  }
 
   void _cambiarCantidad(int delta) {
     setState(() => _cantidad = (_cantidad + delta).clamp(1, 20));
   }
 
+  double get _precioUnitario {
+    final producto = widget.producto;
+    if (_tamanioSeleccionado != null) {
+      return producto.tamanios[_tamanioSeleccionado] ?? producto.precio;
+    }
+    return producto.precio;
+  }
+
   @override
   Widget build(BuildContext context) {
     final producto = widget.producto;
-    final total = producto.precio * _cantidad;
+    final total = _precioUnitario * _cantidad;
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF8FF),
@@ -94,6 +111,48 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                                 style: const TextStyle(fontSize: 14, color: Colors.black54, height: 1.4),
                               ),
                             ],
+                            if (producto.tieneVariosTamanios) ...[
+                              const SizedBox(height: 20),
+                              const Text('Tamaño', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 10,
+                                children: producto.tamanios.entries.map((entry) {
+                                  final seleccionado = entry.key == _tamanioSeleccionado;
+                                  return InkWell(
+                                    onTap: () => setState(() => _tamanioSeleccionado = entry.key),
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: seleccionado ? naviMorado : fondoSuave,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Text(
+                                            entry.key,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                              color: seleccionado ? Colors.white : naviMorado,
+                                            ),
+                                          ),
+                                          Text(
+                                            '\$${entry.value.toStringAsFixed(2)}',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: seleccionado ? Colors.white70 : Colors.black54,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            ],
                             const SizedBox(height: 20),
                             const Divider(height: 1),
                             const SizedBox(height: 20),
@@ -145,7 +204,11 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                           texto: 'Agregar al carrito',
                           cargando: false,
                           onPressed: () {
-                            CarritoService().agregar(producto, cantidad: _cantidad);
+                            CarritoService().agregar(
+                              producto,
+                              cantidad: _cantidad,
+                              tamanio: _tamanioSeleccionado,
+                            );
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text('${producto.nombre} agregado al carrito')),
                             );
