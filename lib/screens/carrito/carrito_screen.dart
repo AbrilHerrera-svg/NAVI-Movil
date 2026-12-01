@@ -55,7 +55,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF8FF),
-      appBar: const BarraSuperiorNavi(seccion: 'Carrito'),
+      appBar: const BarraSuperiorNavi(seccion: 'Carrito', automaticallyImplyLeading: true),
       body: ListenableBuilder(
         listenable: carrito,
         builder: (context, _) {

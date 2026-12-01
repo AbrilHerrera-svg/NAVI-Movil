@@ -76,7 +76,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF8FF),
-      appBar: const BarraSuperiorNavi(seccion: 'Método de pago'),
+      appBar: const BarraSuperiorNavi(seccion: 'Método de pago', automaticallyImplyLeading: true),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
