@@ -3,18 +3,27 @@ import 'package:flutter/material.dart';
 /// Barra superior de las pantallas de auth: botón de regreso a la izquierda
 /// y un contenido (insignia/logo) centrado.
 class BarraSuperiorAutenticacion extends StatelessWidget {
-  const BarraSuperiorAutenticacion({super.key, required this.centro});
+  const BarraSuperiorAutenticacion({super.key, required this.centro, this.onBack});
 
   static const Color fondoSuave = Color(0xFFEEF0FB);
 
   final Widget centro;
+
+  /// Qué hacer al presionar la flecha. Si no se indica, solo hace pop
+  /// cuando hay una pantalla anterior en el stack (las pantallas de auth
+  /// se navegan con pushReplacement, así que normalmente no hay a dónde
+  /// volver y sin esta validación el Navigator se queda vacío).
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
         IconButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: onBack ??
+              () {
+                if (Navigator.canPop(context)) Navigator.pop(context);
+              },
           icon: const Icon(Icons.arrow_back),
           style: IconButton.styleFrom(backgroundColor: fondoSuave),
         ),

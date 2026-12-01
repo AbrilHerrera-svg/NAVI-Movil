@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:navi/screens/auth/pantalla_inicio_sesion.dart';
+import 'package:navi/screens/welcome_screen.dart';
 import 'package:navi/services/servicio_autenticacion.dart';
 import 'package:navi/widgets/barra_superior_autenticacion.dart';
 import 'package:navi/widgets/campo_etiquetado_navi.dart';
@@ -81,7 +82,15 @@ class _PantallaRegistroState extends State<PantallaRegistro> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
-                BarraSuperiorAutenticacion(centro: const LogotipoNavi(tamanoIcono: 26, tamanoTexto: 18)),
+                BarraSuperiorAutenticacion(
+                  centro: const LogotipoNavi(tamanoIcono: 26, tamanoTexto: 18),
+                  onBack: Navigator.canPop(context)
+                      ? null
+                      : () => Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+                          ),
+                ),
                 const SizedBox(height: 24),
                 const InsigniaNavi(texto: 'RÁPIDO Y DELICIOSO'),
                 const SizedBox(height: 16),

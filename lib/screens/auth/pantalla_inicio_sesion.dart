@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:navi/screens/auth/pantalla_registro.dart';
+import 'package:navi/screens/welcome_screen.dart';
 import 'package:navi/services/servicio_autenticacion.dart';
 import 'package:navi/widgets/barra_superior_autenticacion.dart';
 import 'package:navi/widgets/campo_etiquetado_navi.dart';
@@ -119,7 +120,15 @@ class _PantallaInicioSesionState extends State<PantallaInicioSesion> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
-                const BarraSuperiorAutenticacion(centro: InsigniaNavi(texto: 'PRE-ORDEN EXPRESS', icono: Icons.circle)),
+                BarraSuperiorAutenticacion(
+                  centro: const InsigniaNavi(texto: 'PRE-ORDEN EXPRESS', icono: Icons.circle),
+                  onBack: Navigator.canPop(context)
+                      ? null
+                      : () => Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+                          ),
+                ),
                 const SizedBox(height: 24),
                 const Center(child: LogotipoNavi(tamanoIcono: 48, tamanoTexto: 26)),
                 const SizedBox(height: 8),
