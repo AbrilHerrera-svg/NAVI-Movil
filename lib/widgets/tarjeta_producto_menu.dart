@@ -111,31 +111,7 @@ class TarjetaProductoMenu extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              // Contenedor del icono casi del tamaño del botón "+"
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      textoPrincipal.withValues(alpha: 0.24),
-                      textoPrincipal.withValues(alpha: 0.10),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(
-                    color: textoPrincipal.withValues(alpha: 0.22),
-                    width: 1,
-                  ),
-                ),
-                child: Icon(
-                  producto.icono,
-                  color: textoPrincipal,
-                  size: 17,
-                ),
-              ),
+              _Miniatura(producto: producto, colorTexto: textoPrincipal),
             ],
           ),
           const SizedBox(height: 10),
@@ -179,6 +155,36 @@ class TarjetaProductoMenu extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Miniatura rectangular (como si fuera una foto del producto) con el
+/// icono de categoría dentro.
+class _Miniatura extends StatelessWidget {
+  const _Miniatura({required this.producto, required this.colorTexto});
+
+  final Producto producto;
+  final Color colorTexto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 56,
+      height: 48,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colorTexto.withValues(alpha: 0.24),
+            colorTexto.withValues(alpha: 0.10),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colorTexto.withValues(alpha: 0.22), width: 1),
+      ),
+      child: Icon(producto.icono, color: colorTexto, size: 22),
     );
   }
 }
