@@ -51,4 +51,22 @@ class ServicioNotificaciones {
   void alRecibirEnPrimerPlano(void Function(RemoteMessage mensaje) manejador) {
     FirebaseMessaging.onMessage.listen(manejador);
   }
+
+  /// Si la app estaba cerrada y se abrió tocando una notificación de
+  /// pedido, regresa su pedidoId (del data payload). Null si se abrió
+  /// normal o la notificación no era de un pedido.
+  Future<String?> pedidoAlAbrirDesdeCerrada() async {
+    if (kIsWeb) return null;
+    final mensaje = await _mensajeria.getInitialMessage();
+    return mensaje?.data['pedidoId'];
+  }
+
+  /// Igual que [pedidoAlAbrirDesdeCerrada], pero para cuando la app ya
+  /// estaba en segundo plano (no cerrada) y el usuario toca la notificación.
+  void alAbrirPedidoDesdeSegundoPlano(void Function(String pedidoId) manejador) {
+    FirebaseMessaging.onMessageOpenedApp.listen((mensaje) {
+      final pedidoId = mensaje.data['pedidoId'];
+      if (pedidoId != null) manejador(pedidoId);
+    });
+  }
 }

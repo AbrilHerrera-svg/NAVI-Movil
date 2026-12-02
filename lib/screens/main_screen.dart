@@ -45,6 +45,19 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         ),
       );
     });
+
+    // Si tocaron una notificación de pedido con la app cerrada o en segundo
+    // plano, la llevamos directo al tab de Pedidos (no hay pantalla de
+    // detalle por pedido todavía, solo la lista con su línea de tiempo).
+    ServicioNotificaciones().pedidoAlAbrirDesdeCerrada().then((pedidoId) {
+      if (pedidoId != null) _irATabPedidos();
+    });
+    ServicioNotificaciones().alAbrirPedidoDesdeSegundoPlano((_) => _irATabPedidos());
+  }
+
+  void _irATabPedidos() {
+    if (!mounted) return;
+    setState(() => _currentIndex = 2);
   }
 
   @override
