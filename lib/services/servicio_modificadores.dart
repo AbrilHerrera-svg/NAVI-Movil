@@ -17,18 +17,22 @@ class ServicioModificadores {
       final resultado = <ModificadorProducto>[];
 
       for (final doc in snapshot.docs) {
-        final data = doc.data();
-        debugPrint('   📄 Doc [${doc.id}] -> active: ${data['active']}, appliesToCategories:${data['appliesToCategories']}');
+        try {
+          final data = doc.data();
+          debugPrint('   📄 Doc [${doc.id}] -> active: ${data['active']}, appliesToCategories:${data['appliesToCategories']}');
 
-        final mod = ModificadorProducto.fromFirestore(doc.id, data);
-        if (!mod.active) continue;
+          final mod = ModificadorProducto.fromFirestore(doc.id, data);
+          if (!mod.active) continue;
 
-        final coincide = mod.appliesToCategories.any(
-          (c) => _normalizar(c) == catNormalizada,
-        );
+          final coincide = mod.appliesToCategories.any(
+            (c) => _normalizar(c) == catNormalizada,
+          );
 
-        if (coincide) {
-          resultado.add(mod);
+          if (coincide) {
+            resultado.add(mod);
+          }
+        } catch (e) {
+          debugPrint('⚠️ Doc [${doc.id}] omitido por error al leerlo: $e');
         }
       }
 

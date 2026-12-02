@@ -1,3 +1,12 @@
+/// En Flutter Web, un campo de Firestore guardado como "Integer" (en vez de
+/// "Decimal") puede llegar envuelto en un tipo Int64 que dart2js no sabe
+/// convertir directamente. Pasar por toString() evita ese crash.
+double _parseDouble(dynamic value, [double fallback = 0]) {
+  if (value == null) return fallback;
+  if (value is num) return value.toDouble();
+  return double.tryParse(value.toString()) ?? fallback;
+}
+
 class OpcionExtra {
   final String id;
   final String name;
@@ -15,7 +24,7 @@ class OpcionExtra {
     return OpcionExtra(
       id: map['id'] as String? ?? '',
       name: map['name'] as String? ?? '',
-      extraPrice: ((map['extraPrice'] as num?) ?? 0).toDouble(),
+      extraPrice: _parseDouble(map['extraPrice']),
       available: map['available'] as bool? ?? true,
     );
   }
