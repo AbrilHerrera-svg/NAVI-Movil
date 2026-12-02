@@ -41,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _busquedaController.addListener(() => setState(() {}));
     _cargarMenu();
     _cargarNegocio();
   }
@@ -111,9 +112,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final productosFiltrados = _categoriaSeleccionada == 'Todos'
-        ? _productos
-        : _productos.where((p) => p.categoria == _categoriaSeleccionada).toList();
+    final query = _busquedaController.text.trim().toLowerCase();
+    final productosFiltrados = _productos.where((p) {
+      final coincideCategoria =
+          _categoriaSeleccionada == 'Todos' || p.categoria == _categoriaSeleccionada;
+      final coincideBusqueda = query.isEmpty ||
+          p.nombre.toLowerCase().contains(query) ||
+          p.descripcion.toLowerCase().contains(query);
+      return coincideCategoria && coincideBusqueda;
+    }).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF8FF),
@@ -136,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
           constraints: const BoxConstraints(maxWidth: 480),
           child: Column(
             children: [
-              Expanded(child: _construirContenido(productosFiltrados)),
+              Expanded(child: _construirContenido(productosFiltrados, query)),
               ListenableBuilder(
                 listenable: CarritoService(),
                 builder: (context, _) {
@@ -203,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _construirContenido(List<Producto> productosFiltrados) {
+  Widget _construirContenido(List<Producto> productosFiltrados, String query) {
     if (_cargando) {
       return const Center(child: CircularProgressIndicator(color: naviMorado));
     }
@@ -331,7 +338,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     hintText: 'Buscar cafés, matcha, panadería...',
                     hintStyle: GoogleFonts.hankenGrotesk(fontSize: 14, color: const Color(0xFF6E738B)),
                     prefixIcon: const Icon(Icons.search, color: naviMorado, size: 21),
-                    suffixIcon: const Icon(Icons.tune, color: naviMorado, size: 20),
+                    suffixIcon: query.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close, color: naviMorado, size: 19),
+                            onPressed: () => _busquedaController.clear(),
+                          )
+                        : const Icon(Icons.tune, color: naviMorado, size: 20),
                     filled: true,
                     fillColor: const Color(0xFFECEEF5),
                     border: OutlineInputBorder(
@@ -445,7 +457,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Todavía no hay productos en esta categoría',
+                    query.isNotEmpty
+                        ? 'No encontramos productos para "$query"'
+                        : 'Todavía no hay productos en esta categoría',
                     style: GoogleFonts.hankenGrotesk(color: Colors.black45),
                   ),
                 ),
