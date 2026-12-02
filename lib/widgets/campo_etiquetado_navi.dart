@@ -13,6 +13,7 @@ class CampoEtiquetadoNavi extends StatelessWidget {
     this.ocultarTexto = false,
     this.tipoTeclado,
     this.iconoFinal,
+    this.validator,
   });
 
   static const Color fondoSuave = Color(0xFFEEF0FB);
@@ -25,6 +26,7 @@ class CampoEtiquetadoNavi extends StatelessWidget {
   final bool ocultarTexto;
   final TextInputType? tipoTeclado;
   final Widget? iconoFinal;
+  final String? Function(String?)? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -34,22 +36,30 @@ class CampoEtiquetadoNavi extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(etiqueta, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            Text(
+              etiqueta,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
             ?etiquetaFinal,
           ],
         ),
         const SizedBox(height: 8),
-        TextField(
+        TextFormField(
           controller: controller,
           obscureText: ocultarTexto,
           keyboardType: tipoTeclado,
+          validator: validator,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           decoration: InputDecoration(
             hintText: textoGuia,
             prefixIcon: Icon(icono, color: Colors.black45, size: 20),
             suffixIcon: iconoFinal,
             filled: true,
             fillColor: fondoSuave,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
             contentPadding: const EdgeInsets.symmetric(vertical: 14),
           ),
         ),

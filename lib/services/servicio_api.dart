@@ -55,11 +55,22 @@ class ServicioApi {
     return _procesar(respuesta);
   }
 
+  Future<dynamic> delete(String ruta) async {
+    final respuesta = await http.delete(
+      Uri.parse('${ConfiguracionApi.urlBase}$ruta'),
+      headers: await _encabezados(),
+    );
+    return _procesar(respuesta);
+  }
+
   dynamic _procesar(http.Response respuesta) {
     final datos = respuesta.body.isEmpty ? {} : jsonDecode(respuesta.body);
 
     if (respuesta.statusCode >= 400) {
-      throw ExcepcionApi(respuesta.statusCode, datos['mensaje'] ?? 'Error del servidor');
+      throw ExcepcionApi(
+        respuesta.statusCode,
+        datos['mensaje'] ?? 'Error del servidor',
+      );
     }
 
     return datos;

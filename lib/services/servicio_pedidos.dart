@@ -15,15 +15,19 @@ class ServicioPedidos {
     String? nombreCliente,
   }) async {
     final ahora = DateTime.now();
-    final horaRecibido = '${ahora.hour.toString().padLeft(2, '0')}:${ahora.minute.toString().padLeft(2, '0')}';
+    final horaRecibido =
+        '${ahora.hour.toString().padLeft(2, '0')}:${ahora.minute.toString().padLeft(2, '0')}';
 
-    final resumen = items.map((item) => '${item.producto.nombre} x${item.cantidad}').join(', ');
+    final resumen = items
+        .map((item) => '${item.producto.nombre} x${item.cantidad}')
+        .join(', ');
 
     final respuesta = await _api.post('/api/orders', {
       'origin': 'App',
       'receivedTime': horaRecibido,
       'dueTime': 'Por definir',
-      if (nombreCliente != null && nombreCliente.isNotEmpty) 'customerName': nombreCliente,
+      if (nombreCliente != null && nombreCliente.isNotEmpty)
+        'customerName': nombreCliente,
       'productsSummary': resumen,
       'total': total,
       'paymentMethod': metodoPago,
@@ -40,9 +44,19 @@ class ServicioPedidos {
     final respuesta = await _api.get('/api/orders/mine');
     final lista = (respuesta as List).cast<Map<String, dynamic>>();
     final pedidos = lista.map(Pedido.fromJson).toList();
-    pedidos.sort((a, b) => _numeroFolio(b.folio).compareTo(_numeroFolio(a.folio)));
+    pedidos.sort(
+      (a, b) => _numeroFolio(b.folio).compareTo(_numeroFolio(a.folio)),
+    );
     return pedidos;
   }
 
-  int _numeroFolio(String folio) => int.tryParse(folio.replaceAll('#', '')) ?? 0;
+  int _numeroFolio(String folio) =>
+      int.tryParse(folio.replaceAll('#', '')) ?? 0;
+
+  /// Cancela un pedido propio (DELETE /api/orders/:id). El backend solo lo
+  /// permite mientras el pedido siga en estado "Nuevo" y sea del cliente
+  /// que llama.
+  Future<void> cancelarPedido(String id) async {
+    await _api.delete('/api/orders/$id');
+  }
 }

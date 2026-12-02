@@ -34,7 +34,10 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
   void initState() {
     super.initState();
     _cargarPedidos();
-    _temporizador = Timer.periodic(const Duration(seconds: 20), (_) => _cargarPedidos(mostrarCarga: false));
+    _temporizador = Timer.periodic(
+      const Duration(seconds: 20),
+      (_) => _cargarPedidos(mostrarCarga: false),
+    );
   }
 
   @override
@@ -82,9 +85,50 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
     );
   }
 
+  Future<void> _confirmarCancelar(Pedido pedido) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('¿Cancelar pedido?'),
+        content: Text(
+          'Se cancelará el pedido ${pedido.folio.isEmpty ? '' : pedido.folio}. Esta acción no se puede deshacer.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('No'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sí, cancelar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar != true || !mounted) return;
+
+    try {
+      await _servicioPedidos.cancelarPedido(pedido.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Pedido cancelado')));
+      _cargarPedidos(mostrarCarga: false);
+    } catch (error) {
+      if (!mounted) return;
+      final mensaje = error.toString().replaceFirst('Exception: ', '');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('No se pudo cancelar: $mensaje')));
+    }
+  }
+
   Widget _construirContenido() {
     if (_cargando) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFF5960A1)));
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF5960A1)),
+      );
     }
 
     if (_error != null) {
@@ -94,7 +138,10 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
             ? 'Inicia sesión para ver tus pedidos'
             : 'No se pudieron cargar tus pedidos',
         subtitulo: _error,
-        accion: OutlinedButton(onPressed: _cargarPedidos, child: const Text('Reintentar')),
+        accion: OutlinedButton(
+          onPressed: _cargarPedidos,
+          child: const Text('Reintentar'),
+        ),
       );
     }
 
@@ -109,9 +156,14 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
         itemCount: _pedidos.length + 1,
         itemBuilder: (context, index) {
           if (index == 0) return _construirEncabezado();
+          final pedido = _pedidos[index - 1];
           return Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: TarjetaPedidoNavi(pedido: _pedidos[index - 1], variante: index - 1),
+            child: TarjetaPedidoNavi(
+              pedido: pedido,
+              variante: index - 1,
+              onCancelar: () => _confirmarCancelar(pedido),
+            ),
           );
         },
       ),
@@ -146,8 +198,14 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
           ),
           const SizedBox(height: 4),
           Text(
-            _pedidos.length == 1 ? '1 pedido, se actualiza solo' : '${_pedidos.length} pedidos, se actualizan solos',
-            style: GoogleFonts.hankenGrotesk(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black45),
+            _pedidos.length == 1
+                ? '1 pedido, se actualiza solo'
+                : '${_pedidos.length} pedidos, se actualizan solos',
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Colors.black45,
+            ),
           ),
         ],
       ),
@@ -167,9 +225,19 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
               decoration: const BoxDecoration(
                 color: Color(0xFFEEF0FB),
                 shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Color(0x335960A1), blurRadius: 20, offset: Offset(0, 8))],
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x335960A1),
+                    blurRadius: 20,
+                    offset: Offset(0, 8),
+                  ),
+                ],
               ),
-              child: const Icon(Icons.receipt_long_outlined, size: 48, color: Color(0xFF5960A1)),
+              child: const Icon(
+                Icons.receipt_long_outlined,
+                size: 48,
+                color: Color(0xFF5960A1),
+              ),
             ),
             const SizedBox(height: 24),
             Text(
@@ -187,7 +255,11 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
             Text(
               'Cuando hagas tu primer pedido, aquí verás su estado y tu historial.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.hankenGrotesk(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.black54),
+              style: GoogleFonts.hankenGrotesk(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: Colors.black54,
+              ),
             ),
           ],
         ),

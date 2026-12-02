@@ -8,20 +8,40 @@ import 'package:navi/models/pedido.dart';
 /// Pedidos (lista completa) y Perfil (historial reciente). El punto del
 /// estado actual da pequeños rebotes y brilla un poco más en cada uno.
 class TarjetaPedidoNavi extends StatelessWidget {
-  const TarjetaPedidoNavi({super.key, required this.pedido, this.variante = 0});
+  const TarjetaPedidoNavi({
+    super.key,
+    required this.pedido,
+    this.variante = 0,
+    this.onCancelar,
+  });
 
   static const Color naviMorado = Color(0xFF5960A1);
 
   // fondo, texto principal, texto secundario, acento (mismas variantes del menú)
   static const List<List<Color>> _paletas = [
     [Color(0xFF5960A1), Colors.white, Color(0xFFE3E5F7), Color(0xFFF3E8E1)],
-    [Color(0xFFF3E8E1), Color(0xFF2B2F5E), Color(0xFF7A5C4B), Color(0xFFAC8572)],
+    [
+      Color(0xFFF3E8E1),
+      Color(0xFF2B2F5E),
+      Color(0xFF7A5C4B),
+      Color(0xFFAC8572),
+    ],
     [Color(0xFF2B2F5E), Colors.white, Color(0xFFD9DBF2), Color(0xFFE3C7B6)],
-    [Color(0xFFD9DCF5), Color(0xFF2B2F5E), Color(0xFF4A4F8C), Color(0xFF5960A1)],
+    [
+      Color(0xFFD9DCF5),
+      Color(0xFF2B2F5E),
+      Color(0xFF4A4F8C),
+      Color(0xFF5960A1),
+    ],
   ];
 
   final Pedido pedido;
   final int variante;
+
+  /// Si no es null, se muestra un botón "Cancelar pedido" (solo tiene
+  /// sentido mientras pedido.estado == 'Nuevo'; la pantalla decide cuándo
+  /// pasarlo).
+  final VoidCallback? onCancelar;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +57,11 @@ class TarjetaPedidoNavi extends StatelessWidget {
         color: fondo,
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
-          BoxShadow(color: fondo.withValues(alpha: 0.4), blurRadius: 18, offset: const Offset(0, 8)),
+          BoxShadow(
+            color: fondo.withValues(alpha: 0.4),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
         ],
       ),
       child: Column(
@@ -107,6 +131,25 @@ class TarjetaPedidoNavi extends StatelessWidget {
             textoSecundario: textoSecundario,
             acento: acento,
           ),
+          if (onCancelar != null && pedido.estado == 'Nuevo') ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: onCancelar,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: textoPrincipal,
+                  side: BorderSide(
+                    color: textoPrincipal.withValues(alpha: 0.4),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: const Text('Cancelar pedido'),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -121,7 +164,12 @@ class _LineaDeTiempoPedido extends StatelessWidget {
     required this.acento,
   });
 
-  static const List<String> _pasos = ['Nuevo', 'En preparación', 'Listo', 'Recogido'];
+  static const List<String> _pasos = [
+    'Nuevo',
+    'En preparación',
+    'Listo',
+    'Recogido',
+  ];
   static const double _tamanoCaja = 20;
 
   final String estado;
@@ -141,7 +189,11 @@ class _LineaDeTiempoPedido extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cancel_outlined, color: Colors.redAccent, size: 18),
+            const Icon(
+              Icons.cancel_outlined,
+              color: Colors.redAccent,
+              size: 18,
+            ),
             const SizedBox(width: 8),
             Text(
               'Pedido cancelado',
@@ -202,8 +254,12 @@ class _LineaDeTiempoPedido extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 11,
-                  fontWeight: i == indiceActual ? FontWeight.w800 : FontWeight.w500,
-                  color: i <= indiceActual ? textoPrincipal : textoSecundario.withValues(alpha: 0.75),
+                  fontWeight: i == indiceActual
+                      ? FontWeight.w800
+                      : FontWeight.w500,
+                  color: i <= indiceActual
+                      ? textoPrincipal
+                      : textoSecundario.withValues(alpha: 0.75),
                 ),
               ),
             ],
@@ -226,7 +282,8 @@ class _PuntoEstado extends StatefulWidget {
   State<_PuntoEstado> createState() => _PuntoEstadoState();
 }
 
-class _PuntoEstadoState extends State<_PuntoEstado> with SingleTickerProviderStateMixin {
+class _PuntoEstadoState extends State<_PuntoEstado>
+    with SingleTickerProviderStateMixin {
   static const List<double> _alturas = [11, 8, 5];
   static const List<double> _brillos = [0.4, 0.7, 1.0];
   static const double _brilloBase = 0.2;
