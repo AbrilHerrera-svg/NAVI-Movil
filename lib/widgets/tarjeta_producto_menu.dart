@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:navi/models/producto.dart';
+import 'package:navi/widgets/imagen_producto_navi.dart';
 
 /// Tarjeta compacta de producto para la pantalla de Menú: etiqueta,
-/// nombre, descripción y precio a la izquierda; icono decorado y botón
+/// nombre, descripción y precio a la izquierda; foto o icono decorado y botón
 /// de agregar alineados a la derecha.
 class TarjetaProductoMenu extends StatelessWidget {
   const TarjetaProductoMenu({
@@ -53,7 +54,7 @@ class TarjetaProductoMenu extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Fila superior: Textos a la izquierda + Icono pequeño a la derecha
+          // Fila superior: Textos a la izquierda + Foto/Icono a la derecha
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -115,7 +116,7 @@ class TarjetaProductoMenu extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          // Fila inferior: Precio a la izquierda + Botón "+" a la derecha
+          // Fila inferior: Precio (o "Desde $...") a la izquierda + Botón "+" a la derecha
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -161,8 +162,8 @@ class TarjetaProductoMenu extends StatelessWidget {
   }
 }
 
-/// Miniatura rectangular (como si fuera una foto del producto) con el
-/// icono de categoría dentro.
+/// Miniatura rectangular que muestra la foto de Firebase Storage si existe,
+/// o el icono de categoría con gradiente como respaldo.
 class _Miniatura extends StatelessWidget {
   const _Miniatura({required this.producto, required this.colorTexto});
 
@@ -172,8 +173,8 @@ class _Miniatura extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 56,
-      height: 48,
+      width: 60,
+      height: 54,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -186,7 +187,15 @@ class _Miniatura extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: colorTexto.withValues(alpha: 0.22), width: 1),
       ),
-      child: Icon(producto.icono, color: colorTexto, size: 22),
+      child: ImagenProductoNavi(
+        producto: producto,
+        width: 60,
+        height: 54,
+        iconSize: 22,
+        iconColor: colorTexto,
+        backgroundColor: Colors.transparent,
+        borderRadius: BorderRadius.circular(13),
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:navi/models/producto.dart';
 import 'package:navi/services/carrito_service.dart';
 import 'package:navi/widgets/boton_primario_navi.dart';
+import 'package:navi/widgets/imagen_producto_navi.dart';
 import 'package:navi/widgets/insignia_navi.dart';
 import 'package:navi/widgets/selector_cantidad_navi.dart';
 
@@ -60,14 +61,16 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                     children: [
                       Stack(
                         children: [
-                          Container(
-                            height: 220,
+                          ImagenProductoNavi(
+                            producto: producto,
+                            height: 240,
                             width: double.infinity,
-                            decoration: const BoxDecoration(
-                              color: fondoSuave,
-                              borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+                            iconSize: 96,
+                            iconColor: naviMorado,
+                            backgroundColor: fondoSuave,
+                            borderRadius: const BorderRadius.vertical(
+                              bottom: Radius.circular(24),
                             ),
-                            child: Icon(producto.icono, size: 96, color: naviMorado),
                           ),
                           SafeArea(
                             child: Padding(
@@ -78,7 +81,17 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                                 child: Container(
                                   width: 36,
                                   height: 36,
-                                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.92),
+                                    shape: BoxShape.circle,
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x1F000000),
+                                        blurRadius: 6,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
                                   child: const Icon(Icons.arrow_back, size: 20),
                                 ),
                               ),

@@ -7,10 +7,7 @@ class Producto {
   final String categoria;
   final String descripcion;
   final String etiqueta;
-
-  /// Precios por tamaño (ej. {'Chico': 25.0, 'Mediano': 30.0, 'Grande': 35.0}).
-  /// Viene de los campos priceSingle/priceMed/priceGde del backend. Si tiene
-  /// más de una entrada, la pantalla de detalle debe dejar elegir el tamaño.
+  final String imagenUrl;
   final Map<String, double> tamanios;
 
   const Producto(
@@ -20,15 +17,12 @@ class Producto {
     this.categoria, {
     this.descripcion = '',
     this.etiqueta = '',
+    this.imagenUrl = '',
     this.tamanios = const {},
   });
 
   bool get tieneVariosTamanios => tamanios.length > 1;
 
-  /// Convierte un renglón de GET /api/menu (colección "menuItems") a
-  /// Producto. priceSingle/priceMed/priceGde se mapean a "Chico"/"Mediano"/
-  /// "Grande": "Chico" cuando es el único precio, o los tres cuando hay más
-  /// de uno con valor > 0.
   factory Producto.fromJson(Map<String, dynamic> json) {
     final categoria = (json['category'] as String?)?.trim() ?? 'General';
     final prepTime = json['prepTime'] as String?;
@@ -43,6 +37,7 @@ class Producto {
       descripcion: prepTime == null || prepTime.isEmpty
           ? ''
           : 'Listo en $prepTime',
+      imagenUrl: (json['imageUrl'] as String?)?.trim() ?? '',
       tamanios: tamanios,
     );
   }
