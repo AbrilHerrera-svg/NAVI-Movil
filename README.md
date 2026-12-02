@@ -13,7 +13,7 @@ App móvil en Flutter para un cafetería/MiPyME: menú, carrito, pedidos, perfil
 ## Clonar el proyecto
 
 ```powershell
-git clone https://github.com/AbrilHerrera-svg/Navi-Cafe.git
+https://github.com/AbrilHerrera-svg/NAVI-Movil.git
 cd Navi-Cafe
 ```
 
