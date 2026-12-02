@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:navi/models/item.carrito.dart';
+import 'package:navi/models/modificador_producto.dart';
 import 'package:navi/models/producto.dart';
 
 class CarritoService extends ChangeNotifier {
@@ -17,28 +18,41 @@ class CarritoService extends ChangeNotifier {
 
   double get totalPrecio => _items.fold(0.0, (suma, item) => suma + item.subtotal);
 
-  void agregar(Producto producto, {int cantidad = 1, String? tamanio}) {
-    final index = _items.indexWhere(
-      (item) => item.producto.nombre == producto.nombre && item.tamanio == tamanio,
+  String? _normalizarNotas(String? notas) {
+    final limpia = notas?.trim();
+    return (limpia == null || limpia.isEmpty) ? null : limpia;
+  }
+
+  void agregar(
+    Producto producto, {
+    int cantidad = 1,
+    String? tamanio,
+    String? notas,
+    List<OpcionExtra> extras = const [],
+  }) {
+    final notaNormalizada = _normalizarNotas(notas);
+    final precioBase = tamanio != null ? producto.tamanios[tamanio] : null;
+    final nuevoItem = ItemCarrito(
+      producto: producto,
+      tamanio: tamanio,
+      notas: notaNormalizada,
+      extras: List.unmodifiable(extras),
+      precioUnitario: precioBase,
+      cantidad: cantidad,
     );
+
+    final index = _items.indexWhere((item) => item.claveUnica == nuevoItem.claveUnica);
+
     if (index >= 0) {
       _items[index].cantidad += cantidad;
     } else {
-      final precioUnitario = tamanio != null ? producto.tamanios[tamanio] : null;
-      _items.add(ItemCarrito(
-        producto: producto,
-        tamanio: tamanio,
-        precioUnitario: precioUnitario,
-        cantidad: cantidad,
-      ));
+      _items.add(nuevoItem);
     }
     notifyListeners();
   }
 
-  void quitar(Producto producto, {String? tamanio}) {
-    final index = _items.indexWhere(
-      (item) => item.producto.nombre == producto.nombre && item.tamanio == tamanio,
-    );
+  void quitar(ItemCarrito itemObjetivo) {
+    final index = _items.indexWhere((item) => item.claveUnica == itemObjetivo.claveUnica);
     if (index < 0) return;
 
     if (_items[index].cantidad > 1) {

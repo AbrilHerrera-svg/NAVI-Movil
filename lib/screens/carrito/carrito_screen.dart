@@ -5,6 +5,7 @@ import 'package:navi/screens/carrito/checkout_screen.dart';
 import 'package:navi/services/carrito_service.dart';
 import 'package:navi/services/servicio_negocio.dart';
 import 'package:navi/widgets/barra_superior_navi.dart';
+import 'package:navi/widgets/imagen_producto_navi.dart';
 
 class CarritoScreen extends StatefulWidget {
   const CarritoScreen({super.key});
@@ -19,7 +20,6 @@ class _CarritoScreenState extends State<CarritoScreen> {
   static const Color naviOscuro = Color(0xFF2B2F5E);
   static const Color fondoSuave = Color(0xFFEEF0FB);
 
-  // fondo, texto principal, texto secundario, acento (mismas variantes que el menú)
   static const List<List<Color>> _paletas = [
     [Color(0xFF5960A1), Colors.white, Color(0xFFE3E5F7), Color(0xFFF3E8E1)],
     [Color(0xFFF3E8E1), Color(0xFF2B2F5E), Color(0xFF7A5C4B), Color(0xFFAC8572)],
@@ -27,9 +27,6 @@ class _CarritoScreenState extends State<CarritoScreen> {
     [Color(0xFFD9DCF5), Color(0xFF2B2F5E), Color(0xFF4A4F8C), Color(0xFF5960A1)],
   ];
 
-  // Nota: la hora de recolección es solo una preferencia local todavía; el
-  // backend no tiene un endpoint de pedidos, así que no se envía a ningún
-  // lado hasta que exista esa parte en NAVI-web.
   bool _loAntesPosible = true;
   String _nombreSucursal = '';
 
@@ -278,6 +275,7 @@ class _CarritoScreenState extends State<CarritoScreen> {
     final textoPrincipal = paleta[1];
     final textoSecundario = paleta[2];
     final acento = paleta[3];
+    final tieneNotas = item.notas != null && item.notas!.isNotEmpty;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -291,14 +289,14 @@ class _CarritoScreenState extends State<CarritoScreen> {
       ),
       child: Row(
         children: [
-          Container(
+          ImagenProductoNavi(
+            producto: item.producto,
             width: 48,
             height: 48,
-            decoration: BoxDecoration(
-              color: textoPrincipal.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(item.producto.icono, color: textoPrincipal, size: 22),
+            iconSize: 22,
+            iconColor: textoPrincipal,
+            backgroundColor: textoPrincipal.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -326,6 +324,29 @@ class _CarritoScreenState extends State<CarritoScreen> {
                     color: textoSecundario,
                   ),
                 ),
+                if (tieneNotas) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.edit_note_rounded, size: 15, color: textoSecundario),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          item.notas!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.hankenGrotesk(
+                            fontSize: 11.5,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w500,
+                            color: textoSecundario,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 3),
                 Text(
                   '\$${item.subtotal.toStringAsFixed(2)}',
@@ -348,9 +369,11 @@ class _CarritoScreenState extends State<CarritoScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _BotonCantidad(
-                  icono: Icons.remove,
+                  icono: item.cantidad == 1 ? Icons.delete_outline_rounded : Icons.remove,
                   color: textoPrincipal,
-                  onTap: () => carrito.quitar(item.producto, tamanio: item.tamanio),
+                  onTap: () => carrito.quitar(
+                    item
+                  ),
                 ),
                 SizedBox(
                   width: 22,
@@ -367,7 +390,11 @@ class _CarritoScreenState extends State<CarritoScreen> {
                 _BotonCantidad(
                   icono: Icons.add,
                   color: textoPrincipal,
-                  onTap: () => carrito.agregar(item.producto, tamanio: item.tamanio),
+                  onTap: () => carrito.agregar(
+                    item.producto,
+                    tamanio: item.tamanio,
+                    notas: item.notas,
+                  ),
                 ),
               ],
             ),
