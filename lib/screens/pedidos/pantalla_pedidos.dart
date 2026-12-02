@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:navi/models/pedido.dart';
+import 'package:navi/screens/pedidos/pantalla_detalle_pedido.dart';
 import 'package:navi/services/servicio_pedidos.dart';
 import 'package:navi/widgets/barra_superior_navi.dart';
+import 'package:navi/widgets/dialogo_cancelar_pedido.dart';
 import 'package:navi/widgets/estado_vacio_navi.dart';
 import 'package:navi/widgets/tarjeta_pedido_navi.dart';
 
@@ -86,27 +88,8 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
   }
 
   Future<void> _confirmarCancelar(Pedido pedido) async {
-    final confirmar = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('¿Cancelar pedido?'),
-        content: Text(
-          'Se cancelará el pedido ${pedido.folio.isEmpty ? '' : pedido.folio}. Esta acción no se puede deshacer.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('No'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sí, cancelar'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmar != true || !mounted) return;
+    final confirmar = await mostrarDialogoCancelarPedido(context, pedido.folio);
+    if (!confirmar || !mounted) return;
 
     try {
       await _servicioPedidos.cancelarPedido(pedido.id);
@@ -122,6 +105,13 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
         context,
       ).showSnackBar(SnackBar(content: Text('No se pudo cancelar: $mensaje')));
     }
+  }
+
+  Future<void> _abrirDetalle(Pedido pedido) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => PantallaDetallePedido(pedido: pedido)),
+    );
+    _cargarPedidos(mostrarCarga: false);
   }
 
   Widget _construirContenido() {
@@ -159,10 +149,13 @@ class _PantallaPedidosState extends State<PantallaPedidos> {
           final pedido = _pedidos[index - 1];
           return Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: TarjetaPedidoNavi(
-              pedido: pedido,
-              variante: index - 1,
-              onCancelar: () => _confirmarCancelar(pedido),
+            child: GestureDetector(
+              onTap: () => _abrirDetalle(pedido),
+              child: TarjetaPedidoNavi(
+                pedido: pedido,
+                variante: index - 1,
+                onCancelar: () => _confirmarCancelar(pedido),
+              ),
             ),
           );
         },

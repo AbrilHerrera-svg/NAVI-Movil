@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:navi/models/pedido.dart';
 import 'package:navi/screens/main_screen.dart';
+import 'package:navi/screens/pedidos/pantalla_detalle_pedido.dart';
 import 'package:navi/widgets/logotipo_navi.dart';
 
 /// Mockup 8: folio real (viene de POST /api/orders), hora estimada y
@@ -59,7 +60,7 @@ class ConfirmacionPedidoScreen extends StatelessWidget {
                         const SizedBox(height: 12),
                         _Fila(
                           etiqueta: 'Sucursal',
-                          valor: nombreSucursal.isEmpty ? '—' : nombreSucursal,
+                          valor: nombreSucursal.isEmpty ? 'SOYO Café' : nombreSucursal,
                         ),
                       ],
                     ),
@@ -74,6 +75,11 @@ class ConfirmacionPedidoScreen extends StatelessWidget {
                             builder: (_) => const MainNavigationScreen(indiceInicial: 2),
                           ),
                           (route) => false,
+                        );
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => PantallaDetallePedido(pedido: pedido),
+                          ),
                         );
                       },
                       style: FilledButton.styleFrom(
