@@ -31,9 +31,44 @@ class ServicioPedidos {
       'productsSummary': resumen,
       'total': total,
       'paymentMethod': metodoPago,
+      'cart': items.map(_carritoItemAJson).toList(),
     });
 
     return Pedido.fromJson(respuesta as Map<String, dynamic>);
+  }
+
+  // El backend recalcula el total desde este carrito (nunca confía en el que
+  // manda el cliente), así que el precio base de cada producto y de cada
+  // opción de modificador debe coincidir con lo que haya en Firestore.
+  static const _codigoTamanio = {'Mediano': 'MED', 'Grande': 'GDE'};
+
+  Map<String, dynamic> _carritoItemAJson(ItemCarrito item) {
+    final precioBase = item.tamanio != null
+        ? (item.producto.tamanios[item.tamanio] ?? item.producto.precio)
+        : item.producto.precio;
+
+    return {
+      'product': {
+        'id': item.producto.id,
+        'name': item.producto.nombre,
+        'categoryLabel': item.producto.categoria,
+        'price': precioBase,
+        if (item.tamanio != null && _codigoTamanio.containsKey(item.tamanio))
+          'size': _codigoTamanio[item.tamanio],
+      },
+      'quantity': item.cantidad,
+      'extras': const [],
+      'modifiers': item.extras
+          .map(
+            (opcion) => {
+              'groupId': opcion.groupId,
+              'optionId': opcion.id,
+              'name': opcion.name,
+              'price': opcion.extraPrice,
+            },
+          )
+          .toList(),
+    };
   }
 
   /// Pedidos del cliente que inició sesión (GET /api/orders/mine), filtrados

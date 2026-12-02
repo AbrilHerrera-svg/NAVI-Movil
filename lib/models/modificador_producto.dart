@@ -12,27 +12,30 @@ class OpcionExtra {
   final String name;
   final double extraPrice;
   final bool available;
+  final String groupId;
 
   const OpcionExtra({
     required this.id,
     required this.name,
     required this.extraPrice,
     this.available = true,
+    this.groupId = '',
   });
 
-  factory OpcionExtra.fromMap(Map<String, dynamic> map) {
+  factory OpcionExtra.fromMap(Map<String, dynamic> map, {String groupId = ''}) {
     return OpcionExtra(
       id: map['id'] as String? ?? '',
       name: map['name'] as String? ?? '',
-      extraPrice: _parseDouble(map['extraPrice']),
+      extraPrice: _parseDouble(map['price']),
       available: map['available'] as bool? ?? true,
+      groupId: groupId,
     );
   }
 
   Map<String, dynamic> toMap() => {
         'id': id,
         'name': name,
-        'extraPrice': extraPrice,
+        'price': extraPrice,
       };
 }
 
@@ -67,7 +70,7 @@ class ModificadorProducto {
       requiredField: json['required'] as bool? ?? false,
       active: json['active'] as bool? ?? true,
       options: opcionesRaw
-          .map((e) => OpcionExtra.fromMap(Map<String, dynamic>.from(e as Map)))
+          .map((e) => OpcionExtra.fromMap(Map<String, dynamic>.from(e as Map), groupId: docId))
           .where((o) => o.available)
           .toList(),
     );
