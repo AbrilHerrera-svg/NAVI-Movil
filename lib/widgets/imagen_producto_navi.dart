@@ -55,7 +55,7 @@ class ImagenProductoNavi extends StatelessWidget {
                     ),
                   );
                 },
-                errorBuilder: (_, __, ___) => fallbackIcono(),
+                errorBuilder: (_, _, _) => fallbackIcono(),
               )
             : fallbackIcono(),
       ),
