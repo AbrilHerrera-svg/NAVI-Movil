@@ -74,6 +74,4 @@ lib/
   widgets/      # Widgets reutilizables
 ```
 
-## Contribuir
 
-Este proyecto se trabaja en equipo usando ramas y Pull Requests. El flujo completo está en [CONTRIBUTING.md](CONTRIBUTING.md).
